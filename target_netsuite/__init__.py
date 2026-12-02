@@ -113,15 +113,13 @@ def get_reference_data(ns_client, input_data, config=None):
     
     try:
         lookup_fields = config.get("customer_id_lookup_fields")
+        has_customer_id = (
+            ("Customer Id" in input_data.columns and not input_data["Customer Id"].dropna().empty)
+            or ("Customer ID" in input_data.columns and not input_data["Customer ID"].dropna().empty)
+        )
         if (
             not input_data["Customer Name"].dropna().empty
-            or (
-                lookup_fields
-                and (
-                    ("Customer Id" in input_data.columns and not input_data["Customer Id"].dropna().empty)
-                    or ("Customer ID" in input_data.columns and not input_data["Customer ID"].dropna().empty)
-                )
-            )
+            or has_customer_id
         ):
             customer_fields = ["altName", "name", "entityId", "companyName", "subsidiary", "isInactive"]
             if lookup_fields:
@@ -574,7 +572,10 @@ def build_lines(x, ref_data, config):
                         customer_names.append(c["companyName"])
                 # only get close matches if the exact same name is not present in customers
                 if customer_name is None or pd.isna(customer_name) or customer_name == "":
-                    raise Exception(f"Customer {customer_id} was not found")
+                    logger.warning(
+                        f"Customer {customer_id} was not found. Omitting customer from journal entry line"
+                    )
+                    customer_name = {}
                 elif customer_name in customer_names:
                     customer_name = {customer_name: 1}
                 else:

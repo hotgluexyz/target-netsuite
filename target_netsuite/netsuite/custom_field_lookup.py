@@ -307,7 +307,7 @@ def resolve_custom_field_value(script_id, value, config):
     # No lookup table for this field: preserve original value.
     # Example: Free-Form Text at netsuite
     if not options_by_internalId:
-        return value
+        return stringify_number(value)
         
     resolved_internal_id = None
     if _is_internal_id_value(value, options_by_internalId):
